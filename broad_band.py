@@ -48,4 +48,4 @@ def get_broad_band_noise(x, N=4, Wn1=20, Wn2=22000, fs=44100, perturb=0.0, plot=
         plt.title('PSD using Welch’s method')
         plt.show()
 
-    return signal.sosfiltfilt(sos_noise, x)
+    return signal.sosfilt(sos_noise, x)
