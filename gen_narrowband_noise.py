@@ -6,16 +6,18 @@ def narrowband_noise(T, fs):
     fs= sampling frequency
     returns a vector of noise to be added to sound file
     """
-    x = np.random.randn(T*fs)
+    x = np.random.randn(int(np.floor(T*fs)))
+    
 
-    b, a = signal.cheby2(
+    sos = signal.cheby2(
         6,
         40,
         [6000,8000],
         btype="bandpass",
+        output="sos",
         fs=fs
 )
-    noise = signal.lfilter(b,a,x)
+    noise = signal.sosfilt(sos,x)
     return noise
 
 def ButterworthBandpass(x: np.ndarray, wl: float, wh: float, order: float, samplerate):
