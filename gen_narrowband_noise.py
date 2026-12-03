@@ -31,7 +31,7 @@ def GenerateBandlimitedNoise(T: float, fs: float, fbounds: list, order = 6):
     fs= sampling frequency
     returns a vector of noise to be added to sound file
     """
-    x = np.random.rand(int(T*fs), dtype=np.float32)
+    x = np.random.randn(int(T*fs), dtype=np.float32)
 
     sos = signal.cheby2(order,40, fbounds, btype="bandpass", fs=fs, output="sos")
     noise = signal.sosfilt(sos,x)
