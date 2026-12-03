@@ -106,4 +106,5 @@ def tuner(wave,srate):
         distances[intrument] = distance.euclidean(norm_unknown, norm_ref) # This takes the L2 norm of all the diffences and puts them into a list
 
     best_match = min(distances, key=distances.get) # picks the best out of the bunch
-    return best_match
+    return best_match,distances
+    
