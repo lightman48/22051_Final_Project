@@ -17,7 +17,7 @@ def AntiAliasingFilter(fs_hi, fs_low, numtaps = 255, cutoff_ratio=0.9): # Numtap
 def Downsample(x, fs_in, fs_out) -> np.ndarray:
   assert np.isclose(fs_in / fs_out, int(fs_in / fs_out))
 
-  numtaps = 1023
+  numtaps = 255
   filt = AntiAliasingFilter(fs_in, fs_out, numtaps)
   y = signal.oaconvolve(x, filt)
 
