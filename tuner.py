@@ -9,6 +9,18 @@ import matplotlib.pyplot as plt
 import scipy.fft as fft
 from scipy.spatial import distance
 
+def find_f0_hps(pos_freqs, pos_amplitudes, n_harm=4, fmin=25, fmax=4500):
+    log_spec = np.log(pos_amplitudes + 1e-12) # Convert spec to log, to ensure easier computing
+    log_spec = np.convolve(log_spec, np.ones(3) / 3, mode='same') # Moving avrage over 3 bins, smothing peaks to account for deviation from mathmatically "perfect" placement in a real audio sample
+    L = len(log_spec) // n_harm #Finds the number of freqs we can test where the 4th harmonic is still in range
+    hps = log_spec[:L].copy()
+    for h in range(2, n_harm + 1): # Loop adding harmonics to thier base freq.
+        hps += log_spec[::h][:L] # cutting away by [:L] to ensure we can add the 2 matrix
+
+    freqs = pos_freqs[:L]
+    hps[(freqs < fmin) | (freqs > fmax)] = -np.inf # remove anything that is out of range from consideration
+    return freqs[np.argmax(hps)]
+
 def tuner(wave,srate):
     if wave.ndim > 1: # Converts to mono by removing a channel, if applicable 
         wave = wave[:, 0]
@@ -22,7 +34,7 @@ def tuner(wave,srate):
 
     pos_freqs = freq_axis[:half_len] # cut away the mirroed parts
     pos_amplitudes = mag_wave[:half_len] # ditto
-    dominant_freq = pos_freqs[np.argmax(pos_amplitudes)] #np.argmax returns index of highest freq in pos_amplitudes
+    dominant_freq = find_f0_hps(pos_freqs, pos_amplitudes)
     unfilt_env = np.abs(sig.hilbert(wave))
 
     window_length = int(0.005 * srate) # window for the moving avrage filter, looking at a window of 5 miliseconds
