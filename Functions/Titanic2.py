@@ -5,7 +5,7 @@ from scipy.signal import hilbert, butter, filtfilt
 
 def name_visual():
     # --- Load audio and convert stereo to mono ---
-    sample_rate, audio = wavfile.read("Titanic_2.wav")
+    sample_rate, audio = wavfile.read("Input_audio/Titanic_2.wav")
     x_untrimmed = np.mean(audio, axis=1)
 
     # --- Trim silence at start and end ---

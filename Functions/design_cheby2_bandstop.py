@@ -36,12 +36,12 @@ def design_cheby2_bandstop(fs, fpass1, fpass2, fstop1, fstop2, stopband_atten, p
     b,a = signal.cheby2(N,stopband_atten,Wn,btype="low",analog=True)
     b_bs,a_bs = signal.lp2bs(b,a,wo=Omega_0,bw=B)
     bz,az = signal.bilinear(b_bs,a_bs,fs)
+    w_gd, gd = signal.group_delay((bz,az),w=4090,fs=fs)
     
     w, H = signal.freqz(bz, az, worN=8192, fs=fs)
-
-    if plots:
-        plt.figure(figsize=(10,5))
-        plt.plot(w, 20*np.log10(np.abs(H)))
+    if plots == True: 
+        plt.figure(figsize=(10,5)) #magnitude response
+        plt.semilogx(w, 20*np.log10(np.abs(H)))
         plt.grid(True)
         plt.xlabel("Frequency [Hz]")
         plt.ylabel("Magnitude [dB]")
@@ -51,15 +51,15 @@ def design_cheby2_bandstop(fs, fpass1, fpass2, fstop1, fstop2, stopband_atten, p
         plt.axvline(8000,color="r",linestyle="--")
         plt.axvline(8500,color="g",linestyle="--")
         plt.show()
-        plt.figure(figsize=(10,5))
-        plt.plot(w,np.unwrap(np.angle(H)))
+        plt.figure(figsize=(10,5)) #phase response
+        plt.semilogx(w,np.unwrap(np.angle(H)))
         plt.grid(True)
         plt.xlabel("Frequency [Hz]")
         plt.ylabel("Phase [rad]")
         plt.title("Phase Response")
         plt.show()
 
-        z,p,k = signal.tf2zpk(bz,az)
+        z,p,k = signal.tf2zpk(bz,az) #Pole-zero plot
         theta = np.linspace(0,2*np.pi,1000)
         plt.figure(figsize=(6,6))
         plt.plot(np.cos(theta),np.sin(theta),'k--')
@@ -73,7 +73,7 @@ def design_cheby2_bandstop(fs, fpass1, fpass2, fstop1, fstop2, stopband_atten, p
         plt.title('Pole-Zero Map')
         plt.show()
 
-        imp = np.zeros(500)
+        imp = np.zeros(500) #Impulse response
         imp[0] = 1
         h = signal.lfilter(bz,az,imp)
         plt.figure(figsize=(10,4))
@@ -83,5 +83,19 @@ def design_cheby2_bandstop(fs, fpass1, fpass2, fstop1, fstop2, stopband_atten, p
         plt.ylabel('h[n]')
         plt.title('Impulse Response')
         plt.show()
+
+        plt.figure(figsize=(10,5)) #Group delay plot
+        plt.semilogx(w_gd[1:], gd[1:])
+        plt.grid(True, which="both")
+        plt.xlabel("Frequency [Hz]")
+        plt.ylabel("Group Delay [samples]")
+        plt.title("Group Delay")
+        plt.axvline(5500,color="g",linestyle="--")
+        plt.axvline(6000,color="r",linestyle="--")
+        plt.axvline(8000,color="r",linestyle="--")
+        plt.axvline(8500,color="g",linestyle="--")
+        plt.xlim([4000,10000])
+        plt.show()
+
 
     return bz, az
