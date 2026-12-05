@@ -43,12 +43,12 @@ def get_broad_band_noise(x, N=4, Wn1=20, Wn2=22000, fs=44100, perturb=0.0, plot=
         y = signal.sosfiltfilt(sos_noise, x)
         f, Pxx_x = signal.welch(x, fs=fs, nperseg=4096)
         f, Pxx_y = signal.welch(y, fs=fs, nperseg=4096)
-        # plt.semilogy(f, Pxx_x, label="input")
-        # plt.semilogy(f, Pxx_y, label="filtered")
-        plt.loglog(f, Pxx_x, label="input")
-        plt.loglog(f, Pxx_y, label="filtered")
+        plt.semilogx(f, 10*np.log10(Pxx_x), label="input")
+        plt.semilogx(f, 10*np.log10(Pxx_y), label="filtered")
+        plt.xlabel("Frequency [Hz]")
+        plt.ylabel("PSD [dB/Hz]")  # dB re 1 unit²/Hz
         plt.legend()
-        plt.grid()
+        plt.grid(True, which="both")
         plt.title('PSD using Welch’s method')
         plt.show()
 
