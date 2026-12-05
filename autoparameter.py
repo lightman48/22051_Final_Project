@@ -1,9 +1,16 @@
 
 import numpy as np
 
-# NODE TYPE
-# {Time, Level}
+
+
 class AutoParameter:
+    """
+    Parameter automization wrt. time.
+    The control is set by a list of (time, y) pairs, which then are smoothly interpolated between.
+    """
+
+    # NODE TYPE
+    # {Time, Level}
     def __init__(self, nodes: list[list], samplerate):
         self.samplerate = samplerate
         self.nodes = nodes
