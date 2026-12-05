@@ -51,9 +51,11 @@ def design_cheby2_bandstop(fs, fpass1, fpass2, fstop1, fstop2, stopband_atten, p
         plt.axvline(8000,color="r",linestyle="--")
         plt.axvline(8500,color="g",linestyle="--")
         plt.show()
-        plt.figure(figsize=(10,5)) #phase response
+
+        plt.figure(figsize=(6,3)) #phase response
         plt.semilogx(w,np.unwrap(np.angle(H)))
         plt.grid(True)
+        plt.xlim(4e3, 10e3)
         plt.xlabel("Frequency [Hz]")
         plt.ylabel("Phase [rad]")
         plt.title("Phase Response")
@@ -61,7 +63,7 @@ def design_cheby2_bandstop(fs, fpass1, fpass2, fstop1, fstop2, stopband_atten, p
 
         z,p,k = signal.tf2zpk(bz,az) #Pole-zero plot
         theta = np.linspace(0,2*np.pi,1000)
-        plt.figure(figsize=(6,6))
+        plt.figure(figsize=(3,3))
         plt.plot(np.cos(theta),np.sin(theta),'k--')
         plt.scatter(np.real(z),np.imag(z),marker='o',label='Zeros')
         plt.scatter(np.real(p),np.imag(p),marker='x',label='Poles')
@@ -84,7 +86,7 @@ def design_cheby2_bandstop(fs, fpass1, fpass2, fstop1, fstop2, stopband_atten, p
         plt.title('Impulse Response')
         plt.show()
 
-        plt.figure(figsize=(10,5)) #Group delay plot
+        plt.figure(figsize=(7,3)) #Group delay plot
         plt.semilogx(w_gd[1:], gd[1:])
         plt.grid(True, which="both")
         plt.xlabel("Frequency [Hz]")
