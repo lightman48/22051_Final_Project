@@ -40,7 +40,7 @@ def get_broad_band_noise(x, N=4, Wn1=20, Wn2=22000, fs=44100, perturb=0.0, plot=
         plt.show()
 
         # Plot power spectral density using Welch’s method
-        y = signal.sosfiltfilt(sos_noise, x)
+        y = signal.sosfilt(sos_noise, x)
         f, Pxx_x = signal.welch(x, fs=fs, nperseg=4096)
         f, Pxx_y = signal.welch(y, fs=fs, nperseg=4096)
         plt.semilogx(f, 10*np.log10(Pxx_x), label="input")
