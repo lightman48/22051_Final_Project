@@ -9,7 +9,8 @@ import matplotlib.pyplot as plt
 import scipy.fft as fft
 from scipy.spatial import distance
 
-def find_f0_hps(pos_freqs, pos_amplitudes, n_harm=4, fmin=25, fmax=4500):
+
+def find_f0_hps(pos_freqs, pos_amplitudes, n_harm=4, fmin=25, fmax=4500): # This is a new addtion correcting a mistake from the assigment 2 approch, now correctly identifying f0
     log_spec = np.log(pos_amplitudes + 1e-12) # Convert spec to log, to ensure easier computing
     log_spec = np.convolve(log_spec, np.ones(3) / 3, mode='same') # Moving avrage over 3 bins, smothing peaks to account for deviation from mathmatically "perfect" placement in a real audio sample
     L = len(log_spec) // n_harm #Finds the number of freqs we can test where the 4th harmonic is still in range
@@ -87,8 +88,7 @@ def tuner(wave,srate):
     spectral_centroid = np.sum(pos_freqs * pos_amplitudes) / np.sum(pos_amplitudes) # This finds the "center of mass" for the magnitude of the frequancies so to speak
 
     gamma = np.array([
-        dominant_freq,         
-        spectral_centroid,     
+        dominant_freq/spectral_centroid,             
         avg_inharmonicity,    
         attack,       
         decay,        
@@ -98,25 +98,54 @@ def tuner(wave,srate):
     # norm_harmonics[4],
     # norm_harmonics[5],
     ])
-    gamma_database = { # this is a dictionary made up of gamma arrays gotten from earlier runs of my program, with known samples
-    "Trumpet": np.array([9.93666667e+02, 1.82548312e+03, 1.22222222e+00, 5.86961451e-01,
-       1.24716553e-03, 4.09611776e-01, 5.75753294e-02, 1.45392826e-02]),
-    "Flute": np.array([4.44771803e+02, 2.13551793e+03, 8.22281019e-02, 3.03011338e+00,
-       4.80272109e-01, 4.50092176e-01, 9.55729115e-02, 3.38497282e-01]),
-    "Piano": np.array([4.40562106e+02, 1.60550605e+03, 1.00051954e-01, 8.70748299e-03,
-       1.40589569e-02, 4.11730613e-02, 1.75579779e-02, 1.62767149e-03]),
-    "Guitar": np.array([2.63426655e+02, 3.04943249e+03, 6.39667373e-01, 1.23750000e-02,
-       6.04166667e-03, 3.41547483e-01, 2.95447008e-01, 1.99964970e-01])
+    gamma_database = { # each instrument now has a list of gamma arrays from several known samples
+    "Trumpet": [
+        np.array([2.72804495e-01, 1.11111111e-01, 5.86961451e-01, 1.24716553e-03, 1.71784183e+00, 1.65993546e+00, 1.09143291e+00]),
+        # np.array([...]),   <- paste more trumpet gammas here
+    ],
+    "Flute": [
+       np.array([0.2082735 , 0.0822281 , 3.03011338, 0.48027211, 0.45009218, 0.09557291, 0.33849728]),
+    ],
+    "Piano": [
+       np.array([0.27548718, 0.11116884, 0.00870748, 0.01405896, 0.30480333, 1.14057328, 0.02879806]),
+       np.array([0.26791774, 0.0849568 , 0.02185941, 0.0092517 , 0.67740216, 0.11087436, 0.02171596]),
+       np.array([0.10591637, 0.03095226, 0.01489796, 0.0046712 , 0.49320687, 0.25497853, 0.40359505]),
+    ],
+    "Guitar": [
+       np.array([0.08632826, 0.11630316, 0.012375  , 0.00604167, 0.34154748, 0.29544701, 0.19996497]),
+       np.array([0.08129179, 0.09534706, 0.03629167, 0.00413542, 0.48919224, 0.06041823, 0.05819219]),
+       np.array([0.18835229, 0.13106142, 0.02792708, 0.02084375, 0.15586296, 0.01364445, 0.13254976]), 
+    ],
     }
 
-    scales = np.array([2000, 10000, 10, 2, 2, 1, 1, 1]) # This is an array of expected max values for each thing we are comparing, used for nomilization so that a diviation of say 30 hz dosnt count more than a diffrence in attack of say 20 seconds. The values are chosen based on intuition from looking at gamma arrays
-    norm_unknown = gamma/scales
+   # scales = np.array([2000, 10000, 10, 2, 2, 1, 1, 1]) # This is an array of expected max values for each thing we are comparing, used for nomilization so that a diviation of say 30 hz dosnt count more than a diffrence in attack of say 20 seconds. The values are chosen based on intuition from looking at gamma arrays
+   
+    def log_step(v): # Takes the log of the attributes where we care about the ratio more than the abosloute value diffrence, when comparing samples to reffrences
+        v = np.array(v, dtype=float)
+        v[2:] = np.log10(v[2:] + 1e-6) 
+        return v
 
-    distances = {} # initiate list
-    for intrument, ref_vector in gamma_database.items():
-        norm_ref = ref_vector / scales
-        distances[intrument] = distance.euclidean(norm_unknown, norm_ref) # This takes the L2 norm of all the diffences and puts them into a list
+
+    all_refs = np.array([log_step(r) for refs in gamma_database.values() for r in refs])
+    feat_mean = all_refs.mean(axis=0)
+    feat_std = all_refs.std(axis=0)
+    min_std = np.array([0.05, 0.5, 0.3, 0.3, 0.3, 0.3, 0.3]) # introduced a min spread we consider, values are based mostly on intution
+    feat_std = np.maximum(feat_std, min_std) # stops a feature getting a huge weight just because the references happens to agree on it
+    def prep(v):
+        return (log_step(v) - feat_mean) / feat_std
+
+    norm_unknown = prep(gamma)
+
+    distances = {}
+    for intrument, ref_list in gamma_database.items():
+        inst_dists = []
+        for ref_vector in ref_list: # check every reference of this instrument
+            norm_ref = prep(ref_vector)
+            inst_dists.append(distance.euclidean(norm_unknown, norm_ref))
+        distances[intrument] = min(inst_dists) # keep the distance to the closest reference
 
     best_match = min(distances, key=distances.get) # picks the best out of the bunch
-    return best_match,distances
-    
+    return distances,best_match
+
+srate, wave = wavfile.read('unknown_instrument.wav')
+print(tuner(wave,srate))
