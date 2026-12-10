@@ -147,5 +147,5 @@ def tuner(wave,srate):
     best_match = min(distances, key=distances.get) # picks the best out of the bunch
     return distances,best_match
 
-srate, wave = wavfile.read('unknown_instrument.wav')
-print(tuner(wave,srate))
+# srate, wave = wavfile.read('unknown_instrument.wav')
+# print(tuner(wave,srate))
